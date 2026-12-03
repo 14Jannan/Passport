@@ -4,6 +4,41 @@ Passport is a React Native application with an Expo development build for travel
 
 **Tagline:** Explore the World. Capture the Journey.
 
+| Item         | Detail                                                             |
+| ------------ | ------------------------------------------------------------------ |
+| Module       | IN3210 Mobile Applications Development — Assignment 2              |
+| Index number | **234088L**                                                        |
+| App          | Passport — Travel Discovery & Personal Travel Journal              |
+| Platforms    | Android and iOS (React Native 0.86 with an Expo development build) |
+
+## Features
+
+**Compulsory:** login and registration with validation, secure session storage (Keychain/Keystore) and logout; REST Countries integration; Explore and Country Details; typed React Navigation; persistent favourites; **personal notes and photos** (camera or gallery, stored in app-private storage); loading, error and empty states; Redux Toolkit with RTK Query; TypeScript; Feather icons; automated tests.
+
+**Selected extras (9):**
+
+1. Country search
+2. Region filters
+3. Country sorting (name, population, area)
+4. Travel bucket list (Want to Visit / Planning / Visited)
+5. Travel journal tab
+6. Persistent Light / Dark / System theme
+7. Country comparison
+8. Native country sharing
+9. Travel statistics
+
+## Technology stack
+
+React Native 0.86, Expo 57 development client, TypeScript, Redux Toolkit + RTK Query, React Navigation 7 (native stack + bottom tabs), React Hook Form + Zod, AsyncStorage, react-native-keychain, react-native-image-picker, react-native-file-access, Feather icons (`@react-native-vector-icons/feather`), Jest + React Native Testing Library, ESLint, Prettier, GitHub Actions.
+
+## APIs and limitations
+
+- **DummyJSON auth** (`dummyjson.com/auth/*`): demo authentication. Registration is simulated and does not persist, so only existing DummyJSON users can sign in.
+- **REST Countries v3.1** (served through a v3.1-compatible mirror configured in `countriesApi.ts`): the list endpoint returns summary fields only; languages, currencies and time zones come from the per-country `alpha/{code}` endpoint, which Comparison calls for both selected countries.
+- **Wikipedia / Wikimedia**: famous places and their images; availability depends on the public API.
+- **Unsplash**: curated hero photos for a subset of countries; other countries fall back to their flag.
+- An internet connection is needed for first load; RTK Query caches responses for the session.
+
 ## Setup
 
 1. Install Node.js 22.13 or newer (CI uses Node.js 24) and run `npm ci`.
@@ -116,19 +151,39 @@ Country Details shows a **Famous places** gallery for all ~250 countries, not on
 
 ## Screens
 
-| Screen              | Status      | Description                                                                            |
-| ------------------- | ----------- | -------------------------------------------------------------------------------------- |
-| **Session Splash**  | Implemented | Brand compass icon, wordmark, travel quote, session check                              |
-| **Sign In**         | Implemented | Travel brand presentation, validated form, demo account helper                         |
-| **Register**        | Implemented | DummyJSON registration simulation with validation feedback                             |
-| **Explore**         | Implemented | Time-aware greeting, theme toggle, trending carousel, search, filters, photo cards     |
-| **Favourites**      | Implemented | Saved destinations wishlist, search, photo cards, remove action, empty states          |
-| **Country Details** | Implemented | Hero photo, personal journal, famous places gallery, overview, geography, share        |
-| **Profile**         | Implemented | Avatar, saved/journal/photo statistics, journal shortcut, settings, logout             |
-| **Settings**        | Implemented | Appearance mode selector (Light/Dark/System), application credits                      |
-| **Journal**         | Implemented | Stats, "start a journal" chips, photo-rich entry cards, empty state                    |
-| **Journal Editor**  | Implemented | Note with counter, camera/gallery photo, replace/remove, save, delete, guards          |
-| **Bucket List**     | Implemented | Status counts, visited progress, filter chips, photo cards, status sheet, empty states |
+Bottom navigation: **Explore, Favourites, Journal, Profile**. All other screens are typed routes in the authenticated native stack (`src/navigation/types.ts`), so every link has a back path.
+
+| #   | Screen                   | Route              | Description                                                                      |
+| --- | ------------------------ | ------------------ | -------------------------------------------------------------------------------- |
+| 1   | Splash / Session Restore | —                  | Brand splash while the saved session is checked and refreshed                    |
+| 2   | Login                    | `SignIn`           | Validated form, demo-credentials helper                                          |
+| 3   | Register                 | `Register`         | DummyJSON registration simulation with validation feedback                       |
+| 4   | Explore                  | tab `Discover`     | Greeting, theme toggle, trending carousel, search, region filters, sort, Compare |
+| 5   | Favourites               | tab `Saved`        | Saved destinations with status badges and removal policy                         |
+| 6   | Journal                  | tab `Journal`      | Journal stats and photo-rich entries                                             |
+| 7   | Profile                  | tab `Profile`      | Travel summary counts and shortcuts to every secondary screen, logout            |
+| 8   | Country Details          | `CountryDetails`   | Hero, favourite, share, travel planning, compare, journal, famous places         |
+| 9   | Add/Edit Journal         | `JournalEditor`    | Note, camera/gallery photo, replace/remove, delete                               |
+| 10  | Bucket List              | `BucketList`       | Status chips with counts, visited progress, status sheet                         |
+| 11  | Compare Countries        | `CompareCountries` | Two searchable pickers, side-by-side facts, swap, reset                          |
+| 12  | Travel Statistics        | `TravelStatistics` | Progress, status distribution, regional bar chart                                |
+| 13  | Settings                 | `Settings`         | Light / Dark / System appearance                                                 |
+
+## Country comparison
+
+- Start from the **Compare** pill on Explore, the **Compare {country}** card on Country Details (pre-fills side A), or Profile.
+- Each side opens a searchable picker modal (virtualised `FlatList`); the country already on the other side is excluded, and `selectSide` refuses duplicates as a second guard.
+- Compared facts: capital, official name, region, subregion, population, area, languages, currencies and time zones. Population and area use locale formatting, the higher value gets a "Higher" pill, and a summary line states the ratio (for example "Japan is 5.8× larger than Sri Lanka"). Missing values show _Unavailable_.
+- **Swap**, **Reset** and **Open details** for either country. Loading skeletons, a catalogue error state, a detail error with **Retry**, and empty states for zero or one selection.
+- Layout: each fact is its own card with the label across the full width and the two values in equal columns, so values keep about half the screen even at 360 dp. Below 340 dp the selector cards stack.
+- Code: `src/features/comparison/` (`utils/compareCountries.ts` holds the pure logic).
+
+## Travel statistics
+
+- Saved countries; Want to Visit, Planning and Visited counts; journal entries and photos; percentage of saved countries visited; status distribution with percentages; saved countries by region as a bar chart.
+- Everything comes from one memoized selector, `selectTravelStatistics` (`src/features/statistics/store/statisticsSelectors.ts`), over favourites, journal entries and the cached RTK Query country catalogue. No counters are stored, so the numbers follow every favourite, status and journal change.
+- Favourites and journal state are cleared when a session ends, and the next user's data is hydrated from their own storage keys, so statistics never mix accounts.
+- Bars are plain `View`s animated with `Animated`; no chart library was added. Tiles open the related screen.
 
 ## Favourites
 
@@ -171,7 +226,7 @@ No travel dates are stored or invented.
 
 ### UI
 
-- **Bucket List tab**: "My Travel Bucket List — Dream it. Plan it. Explore it.", a visited-progress bar, three status chips with live counts, and photo-rich cards (journal photo, curated photo or flag) with flag, name, region, capital, status badge and **Change Status**, **Journal / Add Note** and **Details** actions.
+- **Bucket List screen** (from Profile, Statistics or Country Details): "My Travel Bucket List — Dream it. Plan it. Explore it.", a visited-progress bar, three status chips with live counts, and photo-rich cards (journal photo, curated photo or flag) with flag, name, region, capital, status badge and **Change Status**, **Journal / Add Note** and **Details** actions.
 - **BucketStatusSelector** (reusable): an animated segmented control for Country Details, and an option list with descriptions inside the **BucketStatusSheet** bottom sheet used by the Bucket List and Favourites.
 - Empty states for no favourites and for each empty status, each with an action (Explore Countries, Change Status, View Favourites).
 - Subtle animations (sliding segment indicator, badge pop on change, card press scale, staggered filter transitions) respect reduced motion. All colours come from the theme, so Light, Dark and System modes work.
@@ -237,6 +292,13 @@ Native modules are mocked in `jest.setup.js` (`react-native-image-picker`, `reac
 
 For Android build verification, run `./gradlew :app:assembleDebug` from `android/` on macOS or Linux, or `./gradlew.bat :app:assembleDebug` from PowerShell on Windows.
 
+Comparison and statistics are covered by `__tests__/comparison.test.tsx` and `__tests__/travelStatistics.test.tsx` (16 suites, 149 tests in total at the time of writing).
+
+## GitHub Actions
+
+- **Foundation CI** (`.github/workflows/ci.yml`) runs on pushes to `main` and `feature/**` and on pull requests: `npm ci`, lint, typecheck, Prettier check, Jest, and an Android `assembleDebug` build.
+- **Android APK** (`.github/workflows/android-apk.yml`) is started manually (_Actions → Android APK → Run workflow_). The default `standalone` variant runs `assembleRelease` with the JavaScript bundle embedded so it installs and runs without Metro; `debug` builds the development client. Both are signed with the public React Native template debug keystore and are **not** production-signed releases. The APK is uploaded as a workflow artifact for 30 days.
+
 ## Source layout
 
 - `src/app/` owns the Redux store and application lifecycle integration.
@@ -245,6 +307,37 @@ For Android build verification, run `./gradlew :app:assembleDebug` from `android
 - `src/components/` contains reusable buttons, inputs, headers, and empty states.
 - `src/theme/` contains design tokens, light/dark themes, `ThemeProvider`, and `useAppTheme`.
 - `src/services/` contains the API base query and storage adapters.
+- `src/features/comparison/` contains the Compare screen, picker modal, selector cards, fact table and pure comparison helpers.
+- `src/features/statistics/` contains the statistics calculator, memoized selector, bar component and screen.
 - `src/features/bucketList/` contains the Bucket List screen, status badge, selector, sheet and Travel planning section.
 - `src/features/journal/` contains the journal model, slice, storage, photo services, thunks and screens.
 - `src/hooks/` contains shared hooks such as `useReducedMotion`.
+
+## Architecture: Redux Toolkit and RTK Query
+
+- One store (`src/app/store.ts`) with `session`, `favourites`, `journal` and the RTK Query `api` slice.
+- RTK Query (`src/services/api.ts`, `countriesApi.ts`, `authApi.ts`) owns all server data: caching, refetch on reconnect, and loading/error flags. Responses are validated with Zod and normalised before components see them.
+- Slices hold only user-owned data (favourites with bucket status, journal entries). Persistence runs in single hooks (`useFavouritesSync`, `useJournalHydration`) mounted once inside the authenticated navigator, writing to user-scoped AsyncStorage keys.
+- Derived values (counts, groupings, statistics) are memoized selectors, never stored state.
+
+## Key decisions
+
+1. **Bucket status lives on the favourite.** `FavouriteCountry.bucketStatus` instead of a separate slice, so a status cannot exist for a country that is not saved and removing a favourite removes its status in one step.
+2. **Statistics are derived, not stored.** `selectTravelStatistics` combines favourites, journal and the cached catalogue with `createSelector`. Stored counters would need updating in every reducer and could drift.
+3. **Comparison reuses the existing detail endpoint.** The summary list lacks languages, currencies and time zones, so Compare issues two cached `getCountryDetails` queries instead of adding another API or widening the list request for every Explore load.
+4. **Per-user isolation at the store level.** Storage keys are scoped by user id, and the favourites and journal slices reset on `leaveSession`, so a second account never sees the first account's data even during hydration.
+5. **Photos are copied into app-private storage.** Picker URIs are temporary, so the journal stores a `file://` copy under the app's document directory and deletes it with the entry.
+
+## Screenshots
+
+Real emulator screenshots from earlier milestones are in `docs/screenshots/` (bucket list light/dark, status sheet, Country Details travel planning, favourites badge).
+
+**Pending:** screenshots of Login, Explore, Journal with a photo, Compare Countries and Travel Statistics from this final build have not been captured yet. To capture them: run `npm run android` (or `npm start` with the installed dev build), sign in with the demo account, open each screen and run `adb exec-out screencap -p > docs/screenshots/<name>.png`, then add them to this section.
+
+## Known limitations
+
+- DummyJSON registration is simulated, so new accounts cannot sign in.
+- Country data, photos and famous places need network access on first use.
+- Gallery selection has not been exercised on the emulator; camera capture was verified in an earlier milestone.
+- The APK workflow produces debug-signed builds only; there is no production signing configuration.
+- iOS builds have not been run in CI (Linux runners); the iOS project is kept as generated.

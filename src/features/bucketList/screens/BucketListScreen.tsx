@@ -240,7 +240,7 @@ export function BucketListScreen() {
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top + 12 },
+          { paddingBottom: insets.bottom + 32 },
         ]}
         data={items}
         keyExtractor={item => item.cca3}
@@ -287,7 +287,6 @@ const styles = StyleSheet.create({
     maxWidth: 680,
     alignSelf: 'center',
     padding: 16,
-    paddingBottom: 110,
   },
   header: { gap: 14, paddingBottom: 14 },
   hero: {

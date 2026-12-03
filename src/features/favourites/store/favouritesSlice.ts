@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { leaveSession } from '../../auth/session';
 import {
   DEFAULT_BUCKET_STATUS,
   type BucketStatus,
@@ -106,6 +107,10 @@ const favouritesSlice = createSlice({
     clearFavouritesError(state) {
       state.error = null;
     },
+  },
+  extraReducers: builder => {
+    // Never let the next account see the previous user's saved countries.
+    builder.addCase(leaveSession, () => initialState);
   },
 });
 

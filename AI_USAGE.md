@@ -53,3 +53,14 @@ AI assistance (Claude Code) implemented the bucket list on top of the existing f
 - **UI:** Added the Bucket List tab, reusable `BucketStatusSelector` (segmented and list variants), `BucketStatusSheet`, `BucketStatusBadge`, Travel planning on Country Details (replacing the old static text section), status badges on Favourites cards and a small toast provider.
 - **Testing:** `__tests__/bucketList.test.ts` covers defaults, status changes, persistence, hydration, legacy data, counts, filtering, removal, per-user isolation, rollback and journal compatibility; `__tests__/bucketListScreen.test.tsx` covers the selector, filtering, counts and empty-state actions.
 - **Manual verification (Android emulator):** changed a status from the sheet (toast, counts and progress updated), confirmed Country Details stayed in sync and the journal entry was unchanged, changed status from Country Details, restarted the app and confirmed the status persisted, and checked light and dark mode.
+
+## Prompt 8 — Final completion: comparison, statistics, navigation and CI
+
+AI assistance (Claude Code) merged PR #8 after confirming its checks passed, then implemented Country Comparison, Travel Statistics, the Profile summary, the final four-tab navigation and a manual APK workflow. Real corrections made during this step:
+
+- **Bug found in earlier AI-generated code:** while designing statistics, the review found that the favourites and journal slices were not cleared on logout. A second user could briefly see the previous user's saved countries and notes until their own storage loaded. Both slices now reset on `leaveSession`, with a test.
+- **Wrong action payload in generated tests:** the first statistics tests dispatched `updateBucketStatus({ status })`, but the action takes `bucketStatus`. TypeScript rejected it and the tests were corrected.
+- **Ambiguous assertion:** a screen test looked up the text "50%", which appeared both in the visited progress and the status legend. It was changed to query the progress element's accessibility label.
+- **Flaky timing:** the multi-step comparison test failed once when the machine was busy (Jest's 5 s default) and passed on rerun. The screen test files now set a 20 s per-test timeout, and they unmount and reset the API state after each test to avoid timer leaks.
+- **APK variant:** the first plan was to upload the debug APK. With the Expo dev client a debug APK needs a running Metro server, so the workflow defaults to a standalone `assembleRelease` build (debug-signed, JS bundled) and labels it as not production-signed.
+- **Not done by AI:** screenshots of the new screens and the demo video were not produced in this session (see README).
