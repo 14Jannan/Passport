@@ -1,34 +1,60 @@
-# Passport — 3-minute demo script (234088L)
+# Passport — Demo video script (2:30)
 
-Target: about 1 minute of app walkthrough, then about 2 minutes on how it is built. Roughly 420 spoken words.
+IN3210 Mobile Applications Development, Assignment 2 · Index 234088L
 
-## Part 1 — Walkthrough (0:00–1:00)
+| Part                   | Time      | Content                                                                                                             |
+| ---------------------- | --------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1. App flow (emulator) | 0:00–1:30 | Create account → login → list → details → add favourite → restart → favourites still there → twist (note and photo) |
+| 2. Code walkthrough    | 1:30–2:30 | Technologies, where each is used, how the twist works                                                               |
 
-| Time | Screen action                                                                                                                              | Say                                                                                                                                               |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0:00 | Login screen. Tap **Use demo credentials**, then **Sign in**.                                                                              | "This is Passport, my travel discovery and journal app for IN3210, index 234088L. I sign in with the DummyJSON demo account."                     |
-| 0:10 | Explore. Type "jap" in search, tap the **Asia** chip, open the sort menu.                                                                  | "Explore loads every country from REST Countries. I can search, filter by region and sort by name, population or area."                           |
-| 0:20 | Open **Japan**. Tap the bookmark icon. Tap share briefly, then dismiss.                                                                    | "Country Details shows the essentials and famous places. I save Japan as a favourite, and I can share it with the native share sheet."            |
-| 0:30 | Swipe the app away from Recents, relaunch, open **Favourites**.                                                                            | "I fully close the app and reopen it. The session is restored and Japan is still in my favourites."                                               |
-| 0:40 | Open Japan → **Add note**. Type a short note, tap **Take photo** (or gallery), **Save**. Show the entry on Details and on the Journal tab. | "The assignment twist: a personal note and photo for a favourite country. The photo is copied into app-private storage, so it survives restarts." |
-| 0:52 | Profile → **Compare Countries** (Japan vs Sri Lanka, tap **Swap**), then **Travel Statistics**.                                            | "I can also compare two countries side by side and see live travel statistics."                                                                   |
+About 300 spoken words in total, which fits 2:30 at a normal pace.
 
-## Part 2 — How it is built (1:00–3:00)
+> **Note:** DummyJSON only simulates registration, so a newly created account cannot sign in. The flow shows registration, lets the app explain this, then signs in with the DummyJSON demo user. Say this out loud; it shows you understand the API.
 
-| Time | Show                                                                  | Say                                                                                                                                                                                                                                         |
-| ---- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1:00 | `package.json`, `src/` tree                                           | "It's React Native 0.86 with an Expo development build, written in TypeScript, and organised by feature under `src/features`."                                                                                                              |
-| 1:15 | `src/features/auth/services/authStorage.ts`                           | "Login uses DummyJSON. Validation is React Hook Form with Zod. Tokens go to the iOS Keychain or Android Keystore through react-native-keychain, never AsyncStorage. Redux only holds the profile and session status."                       |
-| 1:35 | `src/features/countries/api/countriesApi.ts`, `normalizeCountries.ts` | "Country data comes from REST Countries through RTK Query, which handles caching, refetch on reconnect and loading and error states. Every response is validated with Zod before the UI uses it."                                           |
-| 1:55 | `src/app/store.ts`, `favouritesSlice.ts`                              | "Redux Toolkit holds the user's own data: favourites, each with its bucket-list status, and journal entries. They are saved to AsyncStorage under keys scoped to the user id, and the slices reset on logout so accounts never mix."        |
-| 2:15 | `src/navigation/RootNavigator.tsx`, `types.ts`                        | "React Navigation has typed routes: a floating four-tab bar and a native stack for details, journal editor, bucket list, compare, statistics and settings."                                                                                 |
-| 2:30 | `src/features/journal/services/journalPhotos.ts`                      | "For photos, react-native-image-picker opens the camera or gallery. Permission denial and cancellation are handled, and the picked file is copied with react-native-file-access into the app's document folder and deleted with its entry." |
-| 2:45 | `__tests__/`, GitHub Actions run page                                 | "There are 149 Jest tests with mocked native modules and APIs. GitHub Actions runs lint, typecheck, Prettier, the tests and an Android build on every push, and a manual workflow builds an installable APK."                               |
-| 2:57 | Back to the app                                                       | "That's Passport. Thank you."                                                                                                                                                                                                               |
+## Before recording (not filmed)
 
-## Recording checklist
+1. **Install the standalone APK instead of the development build.** It starts fast, restarts cleanly and has no development tools button.
+   - Download the latest artifact from _Actions → Android APK_ on GitHub and unzip it.
+   - Run `adb uninstall com.passport`, then `adb install <path-to>.apk`. Uninstalling clears old data, so the video starts fresh.
+2. Set the theme to **Light** and close Metro so the computer stays responsive.
+3. Open these files as VS Code tabs, in this order:
+   `src/features/auth/validation/authSchemas.ts`, `src/features/auth/services/authStorage.ts`, `src/features/countries/api/countriesApi.ts`, `src/navigation/RootNavigator.tsx`, `src/features/favourites/store/favouritesSlice.ts`, `src/features/journal/services/journalPhotos.ts`, `src/features/journal/screens/JournalEditorScreen.tsx`.
+4. Have a browser tab open on a green GitHub Actions run.
 
-- Sign out first so the login screen is shown.
-- Make sure Japan has no journal entry before recording, so the note and photo are added live.
-- Pre-open the code files in the editor in the order above.
-- Recording and upload are still to be done by the student.
+## Part 1 — App flow on the emulator (0:00–1:30)
+
+| Time | On screen                                                                                                                          | Say                                                                                                                                       |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 0:00 | App opens on **Welcome back**. Tap **Create a demo account**.                                                                      | "This is Passport, a travel discovery app for IN3210, index 234088L. I'll start by creating an account."                                  |
+| 0:07 | Tap **Create account** with the form empty; red validation errors appear.                                                          | "All fields are validated with React Hook Form and Zod, so invalid input gets clear error messages."                                      |
+| 0:14 | Fill **Full name**, **Username**, **Email**, **Password**, **Confirm password** → **Create account**. Login returns with a notice. | "Registration calls DummyJSON's add-user endpoint. DummyJSON only simulates this, so the app explains that and sends me back to sign in." |
+| 0:24 | Tap **Use demo credentials** → **Sign in**. Explore shows "Good afternoon, Emily".                                                 | "I sign in with the DummyJSON demo user. The token is stored securely, and her name appears in the header."                               |
+| 0:32 | Scroll the list, type `jap` in search, tap the **Asia** chip.                                                                      | "Explore lists every country from the REST Countries API as cards, with search, region filters and sorting."                              |
+| 0:40 | Tap **Japan**.                                                                                                                     | "Details receives only the country code and loads its own data."                                                                          |
+| 0:45 | Tap the **heart** in the header; a toast confirms.                                                                                 | "I add Japan to my favourites."                                                                                                           |
+| 0:50 | Open Recents, swipe Passport away, reopen it from the app drawer.                                                                  | "Now I fully close the app and open it again."                                                                                            |
+| 0:58 | Session restored. Tap **Favourites**; Japan is there.                                                                              | "I'm still signed in, and Japan is still in my favourites, because they are saved to AsyncStorage."                                       |
+| 1:04 | Open Japan → **Personal journal** → **Add Journal**. Type "Cherry blossoms in Kyoto in spring".                                    | "My twist is personal notes and photos. I can attach a note to any favourite..."                                                          |
+| 1:12 | **Take Photo** (tap **Allow** if asked) → take the picture → **Save Journal**.                                                     | "...and a photo from the camera or gallery. The app asks for permission and handles it if I say no."                                      |
+| 1:20 | Show the note and photo on Details, then tap the **Journal** tab.                                                                  | "The note and photo appear on the details screen and in my journal. They can be edited or removed, and they survive restarts."            |
+| 1:28 | Pause, then switch to VS Code.                                                                                                     | —                                                                                                                                         |
+
+## Part 2 — Code walkthrough (1:30–2:30)
+
+| Time | Show                                               | Say                                                                                                                                                                                                                                                           |
+| ---- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1:30 | `authSchemas.ts`, then `authStorage.ts`            | "It's React Native with TypeScript, organised by feature. Login and register use Zod schemas. Tokens go into the Android Keystore or iOS Keychain through react-native-keychain, never AsyncStorage, and logout clears them."                                 |
+| 1:42 | `countriesApi.ts`                                  | "For state I chose Redux Toolkit with RTK Query. RTK Query fetches REST Countries and handles caching and loading and error states, so I didn't need hand-written thunks."                                                                                    |
+| 1:52 | `RootNavigator.tsx`                                | "React Navigation has a separate auth stack, bottom tabs and a details stack. Route params are typed, so details only accepts a country code."                                                                                                                |
+| 2:00 | `favouritesSlice.ts`                               | "Favourites live in a Redux slice and are saved to AsyncStorage under a key for each user, so accounts never mix."                                                                                                                                            |
+| 2:08 | `journalPhotos.ts`, then `JournalEditorScreen.tsx` | "For the twist, react-native-image-picker opens the camera or gallery. Because the picker's file is temporary, I copy it into the app's private storage and save only its path with the note. Denied permissions and cancelled pickers show a clear message." |
+| 2:20 | GitHub Actions tab                                 | "There are 149 Jest tests, and GitHub Actions runs lint, type checks, tests and an Android build on every push. Thanks for watching."                                                                                                                         |
+| 2:30 | End                                                | —                                                                                                                                                                                                                                                             |
+
+## Recording tips
+
+- If you run long, drop the search and filter line at 0:32.
+- If reopening the app takes a few seconds, cut the wait in editing, but keep the moment the favourite reappears.
+- Use **Take Photo**: camera capture has been checked on this emulator, gallery selection has not.
+- Record Part 1 and Part 2 separately, then join them.
+- Keep the final video at or under 3 minutes, as the brief requires.
