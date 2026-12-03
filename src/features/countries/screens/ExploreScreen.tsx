@@ -11,6 +11,7 @@ import { FadeInView } from '../../../components/FadeInView';
 import { ThemeToggleButton } from '../../../components/ThemeToggleButton';
 import type { MainStackParams } from '../../../navigation/types';
 import { AppThemeOverride } from '../../../theme/theme';
+import { CompareButton } from '../../comparison/components/CompareShortcut';
 import { useGetCountriesQuery } from '../api/countriesApi';
 import { CountryCard } from '../components/CountryCard';
 import { CountryListState } from '../components/CountryListState';
@@ -155,7 +156,10 @@ export function ExploreScreen() {
       {/* Search and Filters */}
       <CountrySearchBar value={search.text} onChange={search.change} />
       <RegionFilterChips value={region} onChange={setRegion} />
-      <CountrySortModal value={sort} onChange={setSort} />
+      <View style={styles.toolsRow}>
+        <CountrySortModal value={sort} onChange={setSort} />
+        <CompareButton />
+      </View>
 
       {isError && data ? (
         <View style={styles.notice}>
@@ -269,6 +273,7 @@ const styles = StyleSheet.create({
   featuredSection: {
     marginVertical: 4,
   },
+  toolsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   notice: { gap: 8 },
   count: { fontSize: 14, fontWeight: '600', paddingHorizontal: 2 },
   gap: { height: 12 },

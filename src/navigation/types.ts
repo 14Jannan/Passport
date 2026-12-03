@@ -17,5 +17,6 @@ export type MainStackParams = {
   Home: NavigatorScreenParams<TabParams> | undefined;
   CountryDetails: { countryCode: string };
   JournalEditor: { countryCode: string };
+  CompareCountries: { leftCode?: string; rightCode?: string } | undefined;
   Settings: undefined;
 };

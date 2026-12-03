@@ -19,6 +19,7 @@ import { SessionSplash } from '../features/auth/screens/SessionSplash';
 import { CountryDetailsScreen } from '../features/countries/screens/CountryDetailsScreen';
 import { ExploreScreen } from '../features/countries/screens/ExploreScreen';
 import { BucketListScreen } from '../features/bucketList/screens/BucketListScreen';
+import { CompareCountriesScreen } from '../features/comparison/screens/CompareCountriesScreen';
 import { useFavouritesSync } from '../features/favourites/hooks/useFavourites';
 import { useJournalHydration } from '../features/journal/hooks/useJournal';
 import { JournalEditorScreen } from '../features/journal/screens/JournalEditorScreen';
@@ -250,6 +251,11 @@ export function RootNavigator() {
             name="JournalEditor"
             component={JournalEditorScreen}
             options={{ headerShown: false, title: 'Journal' }}
+          />
+          <Main.Screen
+            name="CompareCountries"
+            component={CompareCountriesScreen}
+            options={{ title: 'Compare countries' }}
           />
           <Main.Screen
             name="Settings"
