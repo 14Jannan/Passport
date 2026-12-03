@@ -1,0 +1,70 @@
+name: Android APK
+
+# Manually triggered build that uploads an installable APK as a workflow
+# artifact. Both variants are signed with the public React Native template
+# debug keystore (android/app/debug.keystore). Neither is a production-signed
+# release; do not publish them to a store.
+#
+# - standalone: `assembleRelease` with the JS bundle embedded, so it runs on a
+#   device without a Metro server. Best for demos and markers.
+# - debug: `assembleDebug` development client, which expects Metro
+#   (`npm start`) to serve JavaScript.
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: APK variant to build
+        type: choice
+        default: standalone
+        options:
+          - standalone
+          - debug
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Install Android SDK components
+        shell: bash
+        run: |
+          shopt -s nullglob
+          sdkmanagers=("$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager)
+          "${sdkmanagers[0]:?Android SDK command-line tools are missing}" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+      - name: Assemble APK
+        working-directory: android
+        shell: bash
+        run: |
+          if [ "${{ inputs.variant }}" = "debug" ]; then
+            ./gradlew :app:assembleDebug --no-daemon
+          else
+            ./gradlew :app:assembleRelease --no-daemon
+          fi
+      - name: Locate APK
+        id: apk
+        shell: bash
+        run: |
+          dir=android/app/build/outputs/apk/${{ inputs.variant == 'debug' && 'debug' || 'release' }}
+          ls -la "$dir"
+          echo "path=$dir/*.apk" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: passport-234088L-${{ inputs.variant }}-apk-${{ github.sha }}
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+          retention-days: 30
