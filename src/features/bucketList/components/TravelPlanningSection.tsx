@@ -62,7 +62,7 @@ export function TravelPlanningSection({ country }: { country: Country }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Open Bucket List"
-            onPress={() => navigation.navigate('Home', { screen: 'Bucket' })}
+            onPress={() => navigation.navigate('BucketList')}
             style={({ pressed }) => [
               styles.link,
               { opacity: pressed ? 0.7 : 1 },

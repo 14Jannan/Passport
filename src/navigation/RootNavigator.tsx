@@ -26,6 +26,7 @@ import { JournalEditorScreen } from '../features/journal/screens/JournalEditorSc
 import { JournalScreen } from '../features/journal/screens/JournalScreen';
 import { ProfileScreen, SettingsScreen } from '../features/profile/screens';
 import { SavedScreen } from '../features/saved/screens';
+import { TravelStatisticsScreen } from '../features/statistics/screens/TravelStatisticsScreen';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useAppTheme } from '../theme/theme';
 import type { AuthStackParams, MainStackParams, TabParams } from './types';
@@ -40,7 +41,6 @@ const tabMeta: Record<
 > = {
   Discover: { label: 'Explore', icon: 'compass' },
   Saved: { label: 'Favourites', icon: 'bookmark' },
-  Bucket: { label: 'Bucket List', icon: 'flag' },
   Journal: { label: 'Journal', icon: 'book-open' },
   Profile: { label: 'Profile', icon: 'user' },
 };
@@ -188,11 +188,6 @@ function AppTabs() {
         component={SavedScreen}
         options={{ title: 'Favourites' }}
       />
-      <Tabs.Screen
-        name="Bucket"
-        component={BucketListScreen}
-        options={{ title: 'Bucket List' }}
-      />
       <Tabs.Screen name="Journal" component={JournalScreen} />
       <Tabs.Screen name="Profile" component={ProfileScreen} />
     </Tabs.Navigator>
@@ -253,9 +248,19 @@ export function RootNavigator() {
             options={{ headerShown: false, title: 'Journal' }}
           />
           <Main.Screen
+            name="BucketList"
+            component={BucketListScreen}
+            options={{ title: 'Bucket List' }}
+          />
+          <Main.Screen
             name="CompareCountries"
             component={CompareCountriesScreen}
             options={{ title: 'Compare countries' }}
+          />
+          <Main.Screen
+            name="TravelStatistics"
+            component={TravelStatisticsScreen}
+            options={{ title: 'Travel statistics' }}
           />
           <Main.Screen
             name="Settings"
