@@ -330,14 +330,27 @@ Comparison and statistics are covered by `__tests__/comparison.test.tsx` and `__
 
 ## Screenshots
 
-Real emulator screenshots from earlier milestones are in `docs/screenshots/` (bucket list light/dark, status sheet, Country Details travel planning, favourites badge).
+Captured from the running app on an Android emulator (Pixel 7 AVD, development build) on 3 December 2026. They are not mockups.
 
-**Pending:** screenshots of Login, Explore, Journal with a photo, Compare Countries and Travel Statistics from this final build have not been captured yet. To capture them: run `npm run android` (or `npm start` with the installed dev build), sign in with the demo account, open each screen and run `adb exec-out screencap -p > docs/screenshots/<name>.png`, then add them to this section.
+| Login (dark)                              | Explore (light)                                      | Explore (dark)                                     | Country Details                                                |
+| ----------------------------------------- | ---------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
+| ![Login](docs/screenshots/login-dark.png) | ![Explore light](docs/screenshots/explore-light.png) | ![Explore dark](docs/screenshots/explore-dark.png) | ![Country Details](docs/screenshots/country-details-light.png) |
+
+| Compare                                        | Compare facts                                        | Compare picker                                 | Journal with note and photo                    |
+| ---------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| ![Compare](docs/screenshots/compare-light.png) | ![Compare facts](docs/screenshots/compare-facts.png) | ![Picker](docs/screenshots/compare-picker.png) | ![Journal](docs/screenshots/journal-light.png) |
+
+| Statistics (light)                                   | Statistics charts                                 | Statistics (dark)                                        | Profile (light)                                | Profile (dark)                                     |
+| ---------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------- |
+| ![Statistics](docs/screenshots/statistics-light.png) | ![Charts](docs/screenshots/statistics-charts.png) | ![Statistics dark](docs/screenshots/statistics-dark.png) | ![Profile](docs/screenshots/profile-light.png) | ![Profile dark](docs/screenshots/profile-dark.png) |
+
+Bucket list screenshots are in the Travel bucket list section above. The journal photo was taken with the emulator's virtual camera.
 
 ## Known limitations
 
 - DummyJSON registration is simulated, so new accounts cannot sign in.
 - Country data, photos and famous places need network access on first use.
 - Gallery selection has not been exercised on the emulator; camera capture was verified in an earlier milestone.
+- In development builds the first country-list load is slow on low-memory emulators; release builds skip Redux's development checks.
 - The APK workflow produces debug-signed builds only; there is no production signing configuration.
 - iOS builds have not been run in CI (Linux runners); the iOS project is kept as generated.

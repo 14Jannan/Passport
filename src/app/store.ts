@@ -20,7 +20,14 @@ export function createAppStore() {
       [api.reducerPath]: api.reducer,
     },
     middleware: getDefaultMiddleware =>
-      getDefaultMiddleware().concat(api.middleware),
+      getDefaultMiddleware({
+        // Development-only checks walk the whole state after every action.
+        // The RTK Query cache holds the full country catalogue (plain JSON
+        // owned by RTK Query), so scanning it made dev builds stall on
+        // low-memory emulators. Our own slices are still checked.
+        immutableCheck: { ignoredPaths: [api.reducerPath] },
+        serializableCheck: { ignoredPaths: [api.reducerPath] },
+      }).concat(api.middleware),
   });
 }
 
