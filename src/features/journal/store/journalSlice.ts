@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { leaveSession } from '../../auth/session';
 import { JOURNAL_NOTE_MAX, type JournalEntry } from '../types';
 
 export interface JournalState {
@@ -133,6 +134,10 @@ const journalSlice = createSlice({
     resetJournal() {
       return initialState;
     },
+  },
+  extraReducers: builder => {
+    // Journal entries belong to one user; clear them when the session ends.
+    builder.addCase(leaveSession, () => initialState);
   },
 });
 
